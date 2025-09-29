@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FGW Loading Documentation System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin-bottom: 5px;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+            border: 2px solid #e9ecef;
+        }
+
+        .info-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .stage {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stage-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status.pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.done {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .photo-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-take {
+            background: #667eea;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-take:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-retake {
+            background: #ffc107;
+            color: #000;
+            flex: 1;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            flex: 0.3;
+        }
+
+        .preview-container {
+            background: white;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-container img {
+            max-width: 100%;
+            max-height: 350px;
+            border-radius: 5px;
+        }
+
+        .action-section {
+            background: #e7f3ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 25px;
+        }
+
+        .action-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .btn-action {
+            padding: 14px 20px;
+            font-size: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-download-photos {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-email {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-drive {
+            background: #4285F4;
+            color: white;
+        }
+
+        .btn-onedrive {
+            background: #0078D4;
+            color: white;
+        }
+
+        .btn-pdf {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-action:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-action:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .photo-count {
+            text-align: center;
+            font-size: 14px;
+            color: #6c757d;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .job-ref-section {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #ffc107;
+        }
+
+        .job-ref-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .saved-jobs {
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .job-item {
+            background: white;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .job-item:hover {
+            background: #f8f9fa;
+            transform: translateX(5px);
+        }
+
+        .job-info {
+            flex: 1;
+        }
+
+        .job-customer {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 13px;
+        }
+
+        .job-date {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .btn-load {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 5px;
+            font-size: 11px;
+        }
+
+        .btn-clear-jobs {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        .reference-input {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .action-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚛 FGW Loading Documentation System</h1>
+            <p>Complete Photo Documentation Portal</p>
+        </div>
+
+        <div class="content">
+            <!-- Job Reference Section -->
+            <div class="reference-input">
+                <div class="form-group">
+                    <label for="jobReference">📌 Job Reference Number (Optional)</label>
+                    <input type="text" id="jobReference" placeholder="Enter job reference number for easy tracking">
+                </div>
+            </div>
+
+            <!-- Customer Information Section -->
+            <div class="info-section">
+                <div class="info-title">📋 Customer Details</div>
+                <div class="form-group">
+                    <label for="customerName">Customer Name *</label>
+                    <input type="text" id="customerName" placeholder="Enter customer name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="loadingDate">Loading Date *</label>
+                        <input type="date" id="loadingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loadingTime">Loading Time *</label>
+                        <input type="time" id="loadingTime" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="takenBy">Photo Taken By (Name & EPF) *</label>
+                    <input type="text" id="takenBy" placeholder="eg: John Silva - EPF12345" required>
+                </div>
+                <div class="form-group">
+                    <label for="additionalNotes">Additional Notes</label>
+                    <textarea id="additionalNotes" placeholder="Any additional information about this loading..."></textarea>
+                </div>
+            </div>
+
+            <!-- Photo Stages -->
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">01. Empty Vehicle</span>
+                    <span class="status pending" id="status1">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn1">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake1" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove1" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview1">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input1" accept="image/*" capture="environment">
+            </div>
+
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">02. Half Loaded</span>
+                    <span class="status pending" id="status2">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn2">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake2" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove2" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview2">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input2" accept="image/*" capture="environment">
+            </div>
+
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">03. Full Loaded</span>
+                    <span class="status pending" id="status3">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn3">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake3" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove3" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview3">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input3" accept="image/*" capture="environment">
+            </div>
+
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">04. Door Closed</span>
+                    <span class="status pending" id="status4">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn4">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake4" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove4" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview4">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input4" accept="image/*" capture="environment">
+            </div>
+
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">05. Apply Seal By Security</span>
+                    <span class="status pending" id="status5">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn5">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake5" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove5" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview5">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input5" accept="image/*" capture="environment">
+            </div>
+
+            <div class="stage">
+                <div class="stage-header">
+                    <span class="stage-title">06. First Seal No</span>
+                    <span class="status pending" id="status6">Pending</span>
+                </div>
+                <div class="photo-controls">
+                    <button class="btn-take" id="btn6">📷 Take Photo</button>
+                    <button class="btn-retake" id="retake6" style="display:none;">🔄 Retake</button>
+                    <button class="btn-remove" id="remove6" style="display:none;">🗑️</button>
+                </div>
+                <div class="preview-container" id="preview6">
+                    <span style="color: #adb5bd;">No photo taken yet</span>
+                </div>
+                <input type="file" id="input6" accept="image/*" capture="environment">
+            </div>
+
+            <!-- Action Section -->
+            <div class="action-section">
+                <div class="photo-count" id="photoCount">0 of 6 photos captured</div>
+                <div class="action-title">📤 Download & Share Options</div>
+                <div class="action-grid">
+                    <button class="btn-action btn-download-photos" id="downloadPhotosBtn" disabled>
+                        📥 Download All Photos
+                    </button>
+                    <button class="btn-action btn-pdf" id="pdfBtn" disabled>
+                        📄 Download PDF Report
+                    </button>
+                    <button class="btn-action btn-email" id="emailBtn" disabled>
+                        📧 Send via Email
+                    </button>
+                    <button class="btn-action btn-whatsapp" id="whatsappBtn" disabled>
+                        💬 Send via WhatsApp
+                    </button>
+                    <button class="btn-action btn-drive" id="driveBtn" disabled>
+                        ☁️ Google Drive
+                    </button>
+                    <button class="btn-action btn-onedrive" id="onedriveBtn" disabled>
+                        📁 OneDrive
+                    </button>
+                </div>
+            </div>
+
+            <!-- Saved Jobs Section -->
+            <div class="job-ref-section" id="savedJobsSection" style="display:none;">
+                <div class="job-ref-title">📂 Previously Saved Jobs</div>
+                <div class="saved-jobs" id="savedJobsList"></div>
+                <button class="btn-clear-jobs" id="clearJobsBtn">Clear All Saved Jobs</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        let photos = {};
+        const stageNames = {
+            1: 'Empty_Vehicle',
+            2: 'Half_Loaded',
+            3: 'Full_Loaded',
+            4: 'Door_Closed',
+            5: 'Apply_Seal_Security',
+            6: 'First_Seal_No'
+        };
+
+        window.onload = function() {
+            const now = new Date();
+            document.getElementById('loadingDate').valueAsDate = now;
+            document.getElementById('loadingTime').value = now.toTimeString().slice(0,5);
+
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`btn${i}`).addEventListener('click', function() {
+                    document.getElementById(`input${i}`).click();
+                });
+
+                document.getElementById(`retake${i}`).addEventListener('click', function() {
+                    document.getElementById(`input${i}`).click();
+                });
+
+                document.getElementById(`remove${i}`).addEventListener('click', function() {
+                    removePhoto(i);
+                });
+
+                document.getElementById(`input${i}`).addEventListener('change', function() {
+                    handlePhoto(i);
+                });
+            }
+
+            document.getElementById('downloadPhotosBtn').addEventListener('click', downloadAllPhotos);
+            document.getElementById('pdfBtn').addEventListener('click', downloadPDF);
+            document.getElementById('emailBtn').addEventListener('click', sendEmail);
+            document.getElementById('whatsappBtn').addEventListener('click', sendWhatsApp);
+            document.getElementById('driveBtn').addEventListener('click', saveToGoogleDrive);
+            document.getElementById('onedriveBtn').addEventListener('click', saveToOneDrive);
+            document.getElementById('clearJobsBtn').addEventListener('click', clearAllJobs);
+
+            loadSavedJobs();
+            restoreLastSession();
+        };
+
+        function handlePhoto(stage) {
+            const input = document.getElementById(`input${stage}`);
+            const file = input.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    addWatermark(e.target.result, stage);
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addWatermark(imageSrc, stage) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.getElementById('canvas');
+                const ctx = canvas.getContext('2d');
+
+                // Limit canvas size to avoid extreme large canvases (maintain quality)
+                // We'll scale the image if it's too large for memory concerns
+                const maxDimension = 3000; // px
+                let drawWidth = img.width;
+                let drawHeight = img.height;
+                if (drawWidth > maxDimension || drawHeight > maxDimension) {
+                    const ratio = Math.min(maxDimension / drawWidth, maxDimension / drawHeight);
+                    drawWidth = Math.round(drawWidth * ratio);
+                    drawHeight = Math.round(drawHeight * ratio);
+                }
+
+                canvas.width = drawWidth;
+                canvas.height = drawHeight;
+
+                // draw image with scaling
+                ctx.drawImage(img, 0, 0, drawWidth, drawHeight);
+
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = String(now.getMonth() + 1).padStart(2, '0');
+                const day = String(now.getDate()).padStart(2, '0');
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+
+                const watermarkText = `${year}-${month}-${day} : ${hours}:${minutes}`;
+
+                const fontSize = Math.max(18, canvas.width / 40);
+                ctx.font = `bold ${fontSize}px Arial`;
+                ctx.fillStyle = 'rgba(255, 0, 0, 0.9)';
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+                ctx.lineWidth = Math.max(2, fontSize / 8);
+
+                const textWidth = ctx.measureText(watermarkText).width;
+                const x = canvas.width - textWidth - 20;
+                const y = canvas.height - 20;
+
+                ctx.strokeText(watermarkText, x, y);
+                ctx.fillText(watermarkText, x, y);
+
+                const watermarkedImage = canvas.toDataURL('image/jpeg', 0.9);
+
+                photos[stage] = {
+                    data: watermarkedImage,
+                    name: `${getFileName()}_${stageNames[stage]}.jpg`,
+                    timestamp: watermarkText
+                };
+
+                const preview = document.getElementById(`preview${stage}`);
+                preview.innerHTML = `<img src="${watermarkedImage}" alt="Stage ${stage} Photo">`;
+
+                document.getElementById(`status${stage}`).textContent = 'Done';
+                document.getElementById(`status${stage}`).className = 'status done';
+
+                document.getElementById(`retake${stage}`).style.display = 'inline-block';
+                document.getElementById(`remove${stage}`).style.display = 'inline-block';
+
+                updatePhotoCount();
+                saveCurrentJob();
+            };
+            img.src = imageSrc;
+        }
+
+        function removePhoto(stage) {
+            if (confirm('Remove this photo?')) {
+                delete photos[stage];
+
+                const preview = document.getElementById(`preview${stage}`);
+                preview.innerHTML = '<span style="color: #adb5bd;">No photo taken yet</span>';
+
+                document.getElementById(`status${stage}`).textContent = 'Pending';
+                document.getElementById(`status${stage}`).className = 'status pending';
+
+                document.getElementById(`retake${stage}`).style.display = 'none';
+                document.getElementById(`remove${stage}`).style.display = 'none';
+                document.getElementById(`input${stage}`).value = '';
+
+                updatePhotoCount();
+                saveCurrentJob();
+            }
+        }
+
+        function getFileName() {
+            const customer = (document.getElementById('customerName').value || 'Customer').replace(/[^a-zA-Z0-9]/g, '_');
+            const date = document.getElementById('loadingDate').value || new Date().toISOString().slice(0,10);
+            const refRaw = document.getElementById('jobReference').value || '';
+            const ref = refRaw.replace(/[^a-zA-Z0-9]/g, '_');
+            return ref ? `FGW_${ref}_${customer}_${date}` : `FGW_${customer}_${date}`;
+        }
+
+        function updatePhotoCount() {
+            const count = Object.keys(photos).length;
+            document.getElementById('photoCount').textContent = `${count} of 6 photos captured`;
+
+            const hasPhotos = count > 0;
+            document.getElementById('downloadPhotosBtn').disabled = !hasPhotos;
+            document.getElementById('emailBtn').disabled = !hasPhotos;
+            document.getElementById('whatsappBtn').disabled = !hasPhotos;
+            document.getElementById('driveBtn').disabled = !hasPhotos;
+            document.getElementById('onedriveBtn').disabled = !hasPhotos;
+            document.getElementById('pdfBtn').disabled = !hasPhotos;
+        }
+
+        function validateDetails() {
+            const customer = document.getElementById('customerName').value;
+            const date = document.getElementById('loadingDate').value;
+            const time = document.getElementById('loadingTime').value;
+            const takenBy = document.getElementById('takenBy').value;
+
+            if (!customer || !date || !time || !takenBy) {
+                alert('Please fill in all required customer details first!');
+                return false;
+            }
+            return true;
+        }
+
+        async function downloadAllPhotos() {
+            if (!validateDetails()) return;
+            if (Object.keys(photos).length === 0) {
+                alert('Please take at least one photo first!');
+                return;
+            }
+
+            const zip = new JSZip();
+            const folderName = getFileName();
+            const folder = zip.folder(folderName);
+
+            for (const stage of Object.keys(photos).sort((a,b)=>a-b)) {
+                const photo = photos[stage];
+                const base64Data = photo.data.split(',')[1];
+                folder.file(photo.name, base64Data, {base64: true});
+            }
+
+            const info = `FGW Loading Documentation\n\nCustomer: ${document.getElementById('customerName').value}\nJob Reference: ${document.getElementById('jobReference').value || 'N/A'}\nDate: ${document.getElementById('loadingDate').value}\nTime: ${document.getElementById('loadingTime').value}\nPhoto Taken By: ${document.getElementById('takenBy').value}\nAdditional Notes: ${document.getElementById('additionalNotes').value || 'None'}\n\nTotal Photos: ${Object.keys(photos).length}\n\nPhotos included:\n${Object.keys(photos).sort((a,b)=>a-b).map(stage => `- ${stageNames[stage].replace(/_/g, ' ')}`).join('\n')}
+`;
+
+            folder.file('JOB_INFO.txt', info);
+
+            try {
+                const content = await zip.generateAsync({type: 'blob'});
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = `${folderName}_All_Photos.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                alert(`Successfully downloaded ${Object.keys(photos).length} photo(s) as ZIP file!`);
+            } catch (error) {
+                alert('Error creating ZIP file: ' + error.message);
+            }
+        }
+
+        function sendEmail() {
+            if (!validateDetails()) return;
+
+            const customer = document.getElementById('customerName').value;
+            const ref = document.getElementById('jobReference').value;
+            const subject = `FGW Loading Photos - ${ref ? ref + ' - ' : ''}${customer}`;
+            const body = `Loading documentation for ${customer}\n\nJob Reference: ${ref || 'N/A'}\nDate: ${document.getElementById('loadingDate').value}\nTime: ${document.getElementById('loadingTime').value}\nPhoto Taken By: ${document.getElementById('takenBy').value}\n\nTotal Photos: ${Object.keys(photos).length}\n\nPlease download the ZIP file containing all photos from the portal.`;
+
+            const mailto = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailto;
+        }
+
+        function sendWhatsApp() {
+            if (!validateDetails()) return;
+
+            const customer = document.getElementById('customerName').value;
+            const ref = document.getElementById('jobReference').value;
+            const message = `*FGW Loading Documentation*\n\nCustomer: ${customer}\nJob Reference: ${ref || 'N/A'}\nDate: ${document.getElementById('loadingDate').value}\nTime: ${document.getElementById('loadingTime').value}\nPhoto Taken By: ${document.getElementById('takenBy').value}\n\nTotal Photos: ${Object.keys(photos).length}\n\n_Download the ZIP file from the portal to get all photos._`;
+
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function saveToGoogleDrive() {
+            if (!validateDetails()) return;
+            alert('📌 Instructions:\n\n1. Download all photos as ZIP file first\n2. Open Google Drive\n3. Create folder: ' + getFileName() + '\n4. Upload the ZIP file or extract and upload photos\n\nOpening Google Drive now...');
+            window.open('https://drive.google.com/', '_blank');
+        }
+
+        function saveToOneDrive() {
+            if (!validateDetails()) return;
+            alert('📌 Instructions:\n\n1. Download all photos as ZIP file first\n2. Open OneDrive\n3. Create folder: ' + getFileName() + '\n4. Upload the ZIP file or extract and upload photos\n\nOpening OneDrive now...');
+            window.open('https://onedrive.live.com/', '_blank');
+        }
+
+        async function downloadPDF() {
+            if (!validateDetails()) return;
+            if (Object.keys(photos).length === 0) {
+                alert('Please take at least one photo first!');
+                return;
+            }
+
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+
+                // Page margins
+                const margin = 12;
+                const pageW = pdf.internal.pageSize.getWidth();
+                const pageH = pdf.internal.pageSize.getHeight();
+                const usableW = pageW - margin * 2;
+                const usableH = pageH - margin * 2;
+
+                // Cover Page
+                const customer = document.getElementById('customerName').value;
+                const ref = document.getElementById('jobReference').value;
+                const date = document.getElementById('loadingDate').value;
+                const time = document.getElementById('loadingTime').value;
+                const takenBy = document.getElementById('takenBy').value;
+                const notes = document.getElementById('additionalNotes').value || 'None';
+
+                pdf.setFontSize(18);
+                pdf.text(`FGW Loading Documentation`, margin, 30);
+                pdf.setFontSize(12);
+                pdf.text(`Customer: ${customer}`, margin, 45);
+                pdf.text(`Job Reference: ${ref || 'N/A'}`, margin, 53);
+                pdf.text(`Date: ${date}`, margin, 61);
+                pdf.text(`Time: ${time}`, margin, 69);
+                pdf.text(`Photo Taken By: ${takenBy}`, margin, 77);
+                pdf.text(`Additional Notes: ${notes}`, margin, 85);
+                pdf.text(`Total Photos: ${Object.keys(photos).length}`, margin, 95);
+
+                // Include a small thumbnail grid for quick reference (optional)
+                let yThumb = 110;
+                const thumbs = Object.keys(photos).sort((a,b)=>a-b);
+                for (let i = 0; i < thumbs.length && i < 6; i++) {
+                    // thumbnails will be added later while iterating photos; here we just add titles
+                    pdf.text(`${i+1}. ${stageNames[thumbs[i]].replace(/_/g, ' ')}`, margin, yThumb + i*7);
+                }
+
+                // Now add each photo on its own page (or multiple per page if desired)
+                const stagesSorted = Object.keys(photos).sort((a,b)=>a-b);
+
+                for (let i = 0; i < stagesSorted.length; i++) {
+                    const stage = stagesSorted[i];
+                    const photo = photos[stage];
+
+                    if (i > 0) pdf.addPage(); // first photo on page 2
+
+                    // Title
+                    pdf.setFontSize(14);
+                    pdf.text(`${i+1}. ${stageNames[stage].replace(/_/g, ' ')}`, margin, 18);
+                    pdf.setFontSize(10);
+                    pdf.text(`Timestamp: ${photo.timestamp}`, margin, 26);
+
+                    // Add image scaled to fit while keeping aspect
+                    try {
+                        await addImageToPdf(pdf, photo.data, margin, 30, usableW, usableH - 30);
+                    } catch (err) {
+                        console.warn('Failed to add image to PDF', err);
+                        pdf.setFontSize(12);
+                        pdf.text('Unable to render image.', margin, 40);
+                    }
+                }
+
+                // save
+                const pdfName = `${getFileName()}_Report.pdf`;
+                pdf.save(pdfName);
+
+            } catch (error) {
+                console.error(error);
+                alert('Error creating PDF: ' + (error.message || error));
+            }
+        }
+
+        // Helper to asynchronously add an image (handles sizing) to jsPDF
+        function addImageToPdf(pdf, dataUrl, x, y, maxW, maxH) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = function() {
+                    // get natural size
+                    let iw = img.naturalWidth;
+                    let ih = img.naturalHeight;
+
+                    // convert pixel dimensions to mm (assuming 96 DPI) roughly: mm = px * 25.4 / 96
+                    const pxToMm = (px) => px * 25.4 / 96;
+                    let wmm = pxToMm(iw);
+                    let hmm = pxToMm(ih);
+
+                    // scale to fit within maxW x maxH
+                    const ratio = Math.min(maxW / wmm, maxH / hmm, 1);
+                    const finalW = wmm * ratio;
+                    const finalH = hmm * ratio;
+
+                    const cx = x + (maxW - finalW) / 2; // center horizontally in area
+                    const cy = y + (maxH - finalH) / 2;
+
+                    try {
+                        pdf.addImage(dataUrl, 'JPEG', cx, cy, finalW, finalH);
+                        resolve();
+                    } catch (e) {
+                        reject(e);
+                    }
+                };
+                img.onerror = function(err) {
+                    reject(err);
+                };
+                img.src = dataUrl;
+            });
+        }
+
+        // Simple localStorage job save/load implementation
+        function saveCurrentJob() {
+            // gather form and photos
+            const job = {
+                id: `${getFileName()}_${Date.now()}`,
+                fileName: getFileName(),
+                customer: document.getElementById('customerName').value || '',
+                jobRef: document.getElementById('jobReference').value || '',
+                date: document.getElementById('loadingDate').value || '',
+                time: document.getElementById('loadingTime').value || '',
+                takenBy: document.getElementById('takenBy').value || '',
+                notes: document.getElementById('additionalNotes').value || '',
+                photos: photos,
+                savedAt: new Date().toISOString()
+            };
+
+            const jobs = getJobsFromStorage();
+
+            // if there is an existing job with same fileName, replace it
+            const idx = jobs.findIndex(j => j.fileName === job.fileName);
+            if (idx >= 0) {
+                jobs[idx] = job;
+            } else {
+                // add to top
+                jobs.unshift(job);
+                // keep max 30 jobs
+                if (jobs.length > 30) jobs.pop();
+            }
+
+            localStorage.setItem('FGW_jobs', JSON.stringify(jobs));
+            loadSavedJobs();
+        }
+
+        function getJobsFromStorage() {
+            try {
+                const raw = localStorage.getItem('FGW_jobs');
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.warn('Failed reading jobs from storage', e);
+                return [];
+            }
+        }
+
+        function loadSavedJobs() {
+            const jobs = getJobsFromStorage();
+            const section = document.getElementById('savedJobsSection');
+            const list = document.getElementById('savedJobsList');
+            list.innerHTML = '';
+
+            if (jobs.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+
+            jobs.forEach(job => {
+                const item = document.createElement('div');
+                item.className = 'job-item';
+
+                const info = document.createElement('div');
+                info.className = 'job-info';
+
+                const cust = document.createElement('div');
+                cust.className = 'job-customer';
+                cust.textContent = job.customer || job.fileName;
+
+                const dat = document.createElement('div');
+                dat.className = 'job-date';
+                dat.textContent = `${job.date || ''} ${job.time || ''} • ${new Date(job.savedAt).toLocaleString()}`;
+
+                info.appendChild(cust);
+                info.appendChild(dat);
+
+                const controls = document.createElement('div');
+                controls.style.display = 'flex';
+                controls.style.gap = '8px';
+
+                const loadBtn = document.createElement('button');
+                loadBtn.className = 'btn-load';
+                loadBtn.textContent = 'Load';
+                loadBtn.addEventListener('click', () => {
+                    loadJobIntoForm(job.id);
+                });
+
+                const dlBtn = document.createElement('button');
+                dlBtn.className = 'btn-load';
+                dlBtn.textContent = 'Download ZIP';
+                dlBtn.addEventListener('click', () => {
+                    downloadJobZip(job);
+                });
+
+                controls.appendChild(loadBtn);
+                controls.appendChild(dlBtn);
+
+                item.appendChild(info);
+                item.appendChild(controls);
+
+                list.appendChild(item);
+            });
+        }
+
+        function loadJobIntoForm(jobId) {
+            const jobs = getJobsFromStorage();
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return alert('Job not found');
+
+            // restore form fields
+            document.getElementById('customerName').value = job.customer || '';
+            document.getElementById('jobReference').value = job.jobRef || '';
+            document.getElementById('loadingDate').value = job.date || '';
+            document.getElementById('loadingTime').value = job.time || '';
+            document.getElementById('takenBy').value = job.takenBy || '';
+            document.getElementById('additionalNotes').value = job.notes || '';
+
+            // restore photos
+            photos = job.photos || {};
+
+            // update previews and statuses
+            for (let i = 1; i <= 6; i++) {
+                const preview = document.getElementById(`preview${i}`);
+                if (photos[i]) {
+                    preview.innerHTML = `<img src="${photos[i].data}" alt="Stage ${i} Photo">`;
+                    document.getElementById(`status${i}`).textContent = 'Done';
+                    document.getElementById(`status${i}`).className = 'status done';
+                    document.getElementById(`retake${i}`).style.display = 'inline-block';
+                    document.getElementById(`remove${i}`).style.display = 'inline-block';
+                } else {
+                    preview.innerHTML = '<span style="color: #adb5bd;">No photo taken yet</span>';
+                    document.getElementById(`status${i}`).textContent = 'Pending';
+                    document.getElementById(`status${i}`).className = 'status pending';
+                    document.getElementById(`retake${i}`).style.display = 'none';
+                    document.getElementById(`remove${i}`).style.display = 'none';
+                }
+            }
+
+            updatePhotoCount();
+            alert('Job loaded into the form. You can edit or download it.');
+        }
+
+        async function downloadJobZip(job) {
+            const zip = new JSZip();
+            const folder = zip.folder(job.fileName || `FGW_job_${Date.now()}`);
+
+            if (job.photos) {
+                for (const stage of Object.keys(job.photos).sort((a,b)=>a-b)) {
+                    const photo = job.photos[stage];
+                    const base64Data = photo.data.split(',')[1];
+                    folder.file(photo.name || `${job.fileName}_${stageNames[stage] || stage}.jpg`, base64Data, {base64: true});
+                }
+            }
+
+            folder.file('JOB_INFO.txt', `Customer: ${job.customer}\nJob Reference: ${job.jobRef}\nDate: ${job.date}\nTime: ${job.time}\nTaken By: ${job.takenBy}\nNotes: ${job.notes}\nSavedAt: ${job.savedAt}`);
+
+            try {
+                const content = await zip.generateAsync({type: 'blob'});
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(content);
+                link.download = `${job.fileName || 'FGW_job'}_All_Photos.zip`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (e) {
+                alert('Failed creating ZIP: ' + e.message);
+            }
+        }
+
+        function clearAllJobs() {
+            if (!confirm('Clear all saved jobs from this browser? This cannot be undone.')) return;
+            localStorage.removeItem('FGW_jobs');
+            loadSavedJobs();
+            alert('All saved jobs cleared.');
+        }
+
+        function restoreLastSession() {
+            // If there is a saved job that matches today's customer-file name, load it
+            const jobs = getJobsFromStorage();
+            if (jobs.length > 0) {
+                // optionally restore the most recent job
+                const recent = jobs[0];
+                // restore into form silently
+                document.getElementById('customerName').value = recent.customer || '';
+                document.getElementById('jobReference').value = recent.jobRef || '';
+                document.getElementById('loadingDate').value = recent.date || '';
+                document.getElementById('loadingTime').value = recent.time || '';
+                document.getElementById('takenBy').value = recent.takenBy || '';
+                document.getElementById('additionalNotes').value = recent.notes || '';
+                photos = recent.photos || {};
+
+                for (let i = 1; i <= 6; i++) {
+                    const preview = document.getElementById(`preview${i}`);
+                    if (photos[i]) {
+                        preview.innerHTML = `<img src="${photos[i].data}" alt="Stage ${i} Photo">`;
+                        document.getElementById(`status${i}`).textContent = 'Done';
+                        document.getElementById(`status${i}`).className = 'status done';
+                        document.getElementById(`retake${i}`).style.display = 'inline-block';
+                        document.getElementById(`remove${i}`).style.display = 'inline-block';
+                    }
+                }
+
+                updatePhotoCount();
+            }
+        }
+
+    </script>
+</body>
+</html>
